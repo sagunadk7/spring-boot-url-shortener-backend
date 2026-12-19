@@ -7,7 +7,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
 public class Url {
 
     @Id
@@ -44,8 +47,21 @@ public class Url {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
+    @Column(name="expires_at", nullable = false)
+    private Instant expiresAt;
+
     @Version
     private Long version;
+
+    @PrePersist
+    public void setExpiration(){
+        this.expiresAt = Instant.now().plus(Duration.ofDays(7));
+    }
+
+    @Transient
+    public boolean isExpired(){
+        return this.expiresAt != null && Instant.now().isAfter(this.expiresAt);
+    }
 
 
 }
