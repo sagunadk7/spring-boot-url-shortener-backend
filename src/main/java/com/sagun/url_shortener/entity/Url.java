@@ -20,6 +20,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
+@Table(name = "urls")
 public class Url {
 
     @Id
@@ -32,9 +33,6 @@ public class Url {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
-
-    @Column(name = "is_custom_alias",nullable = false)
-    private Boolean isCustomAlias = false;
 
     @OneToMany(mappedBy = "url",cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ClickEvent> clickEvents = new ArrayList<>();

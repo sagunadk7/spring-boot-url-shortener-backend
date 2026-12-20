@@ -8,6 +8,7 @@ import com.sagun.url_shortener.entity.Url;
 import com.sagun.url_shortener.entity.User;
 import com.sagun.url_shortener.principal.UserPrincipal;
 import com.sagun.url_shortener.utils.HybridShortCodeGenerator;
+import io.lettuce.core.ScriptOutputType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,7 @@ public class UrlService {
 
     private final UrlRepository urlRepository;
     private final UserRepository userRepository;
+    private final UrlCacheService urlCacheService;
 
     public ShortUrlResponseDTO createShortUrl(UserPrincipal principal, ShortUrlRequestDTO request){
         
@@ -55,6 +57,13 @@ public class UrlService {
             return ResponseEntity.notFound().build();
         }
 
+        String cachedUrl = urlCacheService.get(shortCode);
+
+        if(cachedUrl != null){
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(URI.create(cachedUrl))
+                    .build();
+        }
         Optional<Url> optionalUrl = urlRepository.findByShortCode(shortCode);
 
         if(optionalUrl.isEmpty()){
@@ -66,6 +75,8 @@ public class UrlService {
         if(url.isExpired())  {
             return ResponseEntity.status(HttpStatus.GONE).build();
         }
+
+        urlCacheService.save(shortCode,url.getOriginalUrl());
 
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(url.getOriginalUrl()))
