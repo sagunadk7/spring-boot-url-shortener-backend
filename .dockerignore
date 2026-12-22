@@ -1,0 +1,50 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Build outputs (Maven & Gradle)
+target/
+build/
+out/
+!target/*.jar
+!build/libs/*.jar
+
+# Gradle & Maven local caches/settings
+.gradle/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs & Editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# Environment & Local Secrets
+.env
+.env.*
+application-local.properties
+application-local.yml
+application-dev.properties
+application-dev.yml
+*.pem
+*.key
+*.jks
+*.p12
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# Docker files
+Dockerfile*
+docker-compose*
+.dockerignore
